@@ -2,18 +2,21 @@
   "$schema": "https://opencode.ai/v2/cli.json",
   "session": {
     "sidebar": "hide",
-    "scrollbar": false,
+    "scrollbar": true,
     "markdown": "rendered",
     "verbosity": "low",
     "thinking": "hide"
   },
   "theme": {
     "mode": "system",
-    "name": "system"
+    "name": "vercel"
   },
   "animations": true,
   "tabs": {
-    "layout": "horizontal"
+    "layout": "horizontal",
+    "mode": "auto",
+    "scope": "cwd",
+    "indicators": "status"
   },
   "scroll": {
     "acceleration": false
@@ -23,5 +26,17 @@
   },
   "diffs": {
     "view": "auto"
+  },
+  "attention": {
+    "notifications": true,
+    "sound": true,
+    "volume": 0.4
+  },
+  "terminal": {
+    "title": true,
+    "copy": "select"
+  },
+  "debug": {
+    "devtools": true
   }
 }

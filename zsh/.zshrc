@@ -84,3 +84,6 @@ source /usr/share/nvm/init-nvm.sh
 
 # Added by Antigravity CLI installer
 export PATH="/home/user/.local/bin:$PATH"
+
+# opencode
+export PATH=/home/user/.opencode/bin:$PATH

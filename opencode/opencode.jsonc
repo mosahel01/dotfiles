@@ -4,6 +4,9 @@
   "compaction": {
     "buffer": "30%",
   },
+  "keybinds": {
+    "input_newline": "shift+enter, ctrl+enter",
+  },
   "mcp": {
     "servers": {
       "context7": {
@@ -41,17 +44,22 @@
       // },
     },
   },
-
   // The base policy already allows everything. The only thing worth configuring
   // is the edge: one boundary, then the few external roots that are free.
   "permissions": [
     // Last match wins: deny outside, then allow scratch and OpenCode's own dirs.
-    { "action": "external_directory", "resource": "*", "effect": "deny" },
-
+    {
+      "action": "external_directory",
+      "resource": "*",
+      "effect": "deny"
+    },
     // /tmp is the scratch root on both platforms: on Linux it is the directory
     // itself, on macOS it links to /private/tmp and the root is realpath'd.
-    { "action": "external_directory", "resource": "/tmp/*", "effect": "allow" },
-
+    {
+      "action": "external_directory",
+      "resource": "/tmp/*",
+      "effect": "allow"
+    },
     // macOS puts $TMPDIR under /private/var/folders/<2>/<hash>/T. Inert on Linux,
     // kept so this config still works on a Mac. Literal, so it cannot widen to
     // /private* when TMPDIR is unset.
@@ -65,7 +73,6 @@
       "resource": "/var/folders/*/*/T/*",
       "effect": "allow",
     },
-
     // Mirrors BOUNDARY_EXTRA_ROOTS in plugins/guard.ts. ~/.config/opencode is
     // excluded on purpose: it holds guard.ts and this file.
     {
@@ -79,18 +86,40 @@
       "effect": "allow",
     },
   ],
-
   // Coarse deny patterns; guard.ts handles flag order, nested commands and the
   // rest of the spelling space. These fire even if the plugin fails open.
   "policies": [
-    { "action": "tool.use", "resource": "shell:rm -rf / *", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:rm -rf ~*", "effect": "deny" },
-
+    {
+      "action": "tool.use",
+      "resource": "shell:rm -rf / *",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:rm -rf ~*",
+      "effect": "deny"
+    },
     // .env is the one hole the boundary cannot cover: it lives inside projects.
     // guard.ts already handles shell reads; this closes the read/edit tools too.
-    { "action": "tool.use", "resource": "read:*.env*", "effect": "deny" },
-    { "action": "tool.use", "resource": "edit:*.env*", "effect": "deny" },
-    { "action": "tool.use", "resource": "read:*.env*.example", "effect": "allow" },
-    { "action": "tool.use", "resource": "edit:*.env*.example", "effect": "allow" },
+    {
+      "action": "tool.use",
+      "resource": "read:*.env*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:*.env*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "read:*.env*.example",
+      "effect": "allow"
+    },
+    {
+      "action": "tool.use",
+      "resource": "edit:*.env*.example",
+      "effect": "allow"
+    },
   ],
 }
