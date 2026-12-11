@@ -31,9 +31,9 @@ echo "✓ symlinked fontconfig"
 ln -sfn "$DOTFILES/i3" "$HOME/.config/"
 echo "✓ symlinked i3"
 
-# # kitty
-# ln -sfn "$DOTFILES/kitty" "$HOME/.config/kitty"
-# echo "✓ symlinked kitty"
+# kitty
+ln -sfn "$DOTFILES/kitty" "$HOME/.config/kitty"
+echo "✓ symlinked kitty"
 
 # layout
 mkdir -p "$HOME/.screenlayout"
