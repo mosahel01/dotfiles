@@ -1,15 +1,16 @@
 return {
 	"romgrk/barbar.nvim",
 	dependencies = {
-		"lewis6991/gitsigns.nvim", 
-		"nvim-tree/nvim-web-devicons", 
+		"lewis6991/gitsigns.nvim",
+		"nvim-tree/nvim-web-devicons",
 	},
 	init = function()
 		vim.g.barbar_auto_setup = false
+		vim.opt.showtabline = 0
 	end,
 	opts = {
 		animation = false,
-		auto_hide = true,
+		auto_hide = false, -- handled manually via showtabline so multiple open buffers stay hidden
 		tabpages = true,
 		clickable = true,
 		icons = {
@@ -39,36 +40,111 @@ return {
 		minimum_padding = 1,
 		maximum_length = 30,
 	},
+	config = function(_, opts)
+		require("barbar").setup(opts)
+
+		local group = vim.api.nvim_create_augroup("BarbarSelectiveTabline", { clear = true })
+		local hide_timer = vim.uv.new_timer()
+
+		local function has_pinned_buffers()
+			local state = require("barbar.state")
+			for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
+				if vim.api.nvim_buf_is_valid(bufnr) and vim.bo[bufnr].buflisted then
+					local buf_data = state.get_buffer_data and state.get_buffer_data(bufnr)
+					if buf_data and buf_data.pinned then
+						return true
+					end
+				end
+			end
+			return false
+		end
+
+		local function sync_tabline()
+			if has_pinned_buffers() then
+				if hide_timer then
+					hide_timer:stop()
+				end
+				vim.opt.showtabline = 2
+			else
+				vim.opt.showtabline = 0
+			end
+		end
+
+		local function flash_tabline(delay_ms)
+			vim.opt.showtabline = 2
+			if hide_timer then
+				hide_timer:stop()
+				hide_timer:start(delay_ms or 1200, 0, vim.schedule_wrap(function()
+					sync_tabline()
+				end))
+			end
+		end
+
+		vim.api.nvim_create_autocmd("User", {
+			group = group,
+			pattern = {
+				"BarbarBufferPin",
+				"BarbarBufferMoved",
+				"BarbarBufferUpdate",
+			},
+			callback = function(ev)
+				if ev.match == "BarbarBufferMoved" then
+					flash_tabline(1200)
+				else
+					sync_tabline()
+				end
+			end,
+		})
+
+		vim.api.nvim_create_autocmd("BufEnter", {
+			group = group,
+			callback = function()
+				if not has_pinned_buffers() and (not hide_timer or not hide_timer:is_active()) then
+					vim.opt.showtabline = 0
+				end
+			end,
+		})
+	end,
 	keys = {
-		-- { "<A-,>",     "<Cmd>BufferPrevious<CR>",            desc = "Previous buffer" },
-		-- { "<A-.>",     "<Cmd>BufferNext<CR>",                desc = "Next buffer" },
-
-		{ "<S-h>",     "<Cmd>BufferPrevious<CR>",            desc = "Previous buffer" },
-		{ "<S-l>",     "<Cmd>BufferNext<CR>",                desc = "Next buffer" },
-
-		{ "<C-S-h>",     "<Cmd>BufferMovePrevious<CR>",        desc = "Move buffer left" },
-		{ "<C-S-l>",     "<Cmd>BufferMoveNext<CR>",            desc = "Move buffer right" },
-
-		-- { "<A-1>",     "<Cmd>BufferGoto 1<CR>",              desc = "Goto buffer 1" },
-		-- { "<A-2>",     "<Cmd>BufferGoto 2<CR>",              desc = "Goto buffer 2" },
-		-- { "<A-3>",     "<Cmd>BufferGoto 3<CR>",              desc = "Goto buffer 3" },
-		-- { "<A-4>",     "<Cmd>BufferGoto 4<CR>",              desc = "Goto buffer 4" },
-		-- { "<A-5>",     "<Cmd>BufferGoto 5<CR>",              desc = "Goto buffer 5" },
-		-- { "<A-6>",     "<Cmd>BufferGoto 6<CR>",              desc = "Goto buffer 6" },
-		-- { "<A-7>",     "<Cmd>BufferGoto 7<CR>",              desc = "Goto buffer 7" },
-		-- { "<A-8>",     "<Cmd>BufferGoto 8<CR>",              desc = "Goto buffer 8" },
-		-- { "<A-9>",     "<Cmd>BufferGoto 9<CR>",              desc = "Goto buffer 9" },
-		-- { "<A-0>",     "<Cmd>BufferLast<CR>",                desc = "Goto last buffer" },
-
-		{ "<C-S-p>",     "<Cmd>BufferPin<CR>",                 desc = "Pin/unpin buffer" },
-		-- { "<A-c>",     "<Cmd>BufferClose<CR>",               desc = "Close buffer" },
-		-- { "<C-p>",     "<Cmd>BufferPick<CR>",                desc = "Pick buffer" },
-
+		{
+			"<S-h>",
+			function()
+				vim.opt.showtabline = 2
+				vim.cmd("BufferPrevious")
+			end,
+			desc = "Previous buffer",
+		},
+		{
+			"<S-l>",
+			function()
+				vim.opt.showtabline = 2
+				vim.cmd("BufferNext")
+			end,
+			desc = "Next buffer",
+		},
+		{
+			"<C-S-h>",
+			function()
+				vim.opt.showtabline = 2
+				vim.cmd("BufferMovePrevious")
+			end,
+			desc = "Move buffer left",
+		},
+		{
+			"<C-S-l>",
+			function()
+				vim.opt.showtabline = 2
+				vim.cmd("BufferMoveNext")
+			end,
+			desc = "Move buffer right",
+		},
+		{ "<C-S-p>", "<Cmd>BufferPin<CR>", desc = "Pin/unpin buffer" },
 		{ "<Space>bb", "<Cmd>BufferOrderByBufferNumber<CR>", desc = "Sort buffers by number" },
 		{ "<Space>bn", "<Cmd>BufferOrderByName<CR>",         desc = "Sort buffers by name" },
 		{ "<Space>bd", "<Cmd>BufferOrderByDirectory<CR>",    desc = "Sort buffers by directory" },
 		{ "<Space>bl", "<Cmd>BufferOrderByLanguage<CR>",     desc = "Sort buffers by language" },
 		{ "<Space>bw", "<Cmd>BufferOrderByWindowNumber<CR>", desc = "Sort buffers by window number" },
+		{ "<Space>bx", "<Cmd>BufferClose<CR>",               desc = "Close buffer" },
 	},
-	version = "^1.0.0", -- pin to v1.x for stability
+	version = "^1.0.0",
 }
