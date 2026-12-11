@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Opens Flameshot GUI on the monitor containing the mouse cursor
+eval "$(xdotool getmouselocation --shell)"
+# Map X coordinate to monitor index using xrandr
+mon_index=0
+while read -r line; do
+  geom=$(echo "$line" | grep -oE '[0-9]+x[0-9]+\+[0-9]+\+[0-9]+')
+  w=$(echo "$geom" | cut -d'x' -f1)
+  h=$(echo "$geom" | cut -d'x' -f2 | cut -d'+' -f1)
+  x=$(echo "$geom" | cut -d'+' -f2)
+  y=$(echo "$geom" | cut -d'+' -f3)
+  if [ "$X" -ge "$x" ] && [ "$X" -lt "$((x + w))" ] && [ "$Y" -ge "$y" ] && [ "$Y" -lt "$((y + h))" ]; then
+    break
+  fi
+  mon_index=$((mon_index + 1))
+done < <(xrandr --query | grep " connected")
+
+# Move mouse to center of detected monitor so X11/Flameshot treats that display as active, then launch GUI
+exec flameshot gui
+
