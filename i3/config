@@ -16,7 +16,7 @@ set $alt Mod1
 # is used in the bar {} block below.
 # font pango:Hack Nerd Font Mono 10
 # font pango:monospace 10
-font pango:Iosevka 10
+font pango:Iosevka 12
 
 floating_modifier $mod
 tiling_drag modifier titlebar
@@ -54,10 +54,13 @@ exec_always --no-startup-id feh --bg-fill ~/Pictures/0-EVERYTHING/walls/blank.pn
 
 # window rules
 for_window [class="copyq"] floating enable, resize set 1000 800, move position center
+for_window [floating] move position center
 
 bindsym $mod+Shift+l exec systemctl sleep && i3lock
 bindsym $mod+$alt+l exec i3lock
 bindsym $mod+v exec copyq toggle
+bindsym $mod+b exec boomer
+bindsym $mod+c exec xcolor
 bindsym Print exec flameshot gui
 
 # start a terminal
@@ -215,7 +218,6 @@ bindsym $mod+r mode "resize"
 # Start i3bar to display a workspace bar (plus the system information i3status
 # finds out, if available)
 bar {
-		# tray_output primary
-        	# status_command i3status
-        	status_command i3status -c ~/.config/i3/i3status.conf
+		tray_output primary
+        status_command i3status -c ~/.config/i3/i3status.conf 
 }
