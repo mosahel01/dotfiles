@@ -14,9 +14,13 @@ echo "✓ symlinked alacritty"
 # ln -sfn "$DOTFILES/hypr" "$HOME/.config/hypr"
 # echo "✓ symlinked hyprland"
 
-# flameshot
-ln -sfn "$DOTFILES/flameshot" "$HOME/.config/flameshot"
-echo "✓ symlinked flameshot"
+# # flameshot
+# ln -sfn "$DOTFILES/flameshot" "$HOME/.config/flameshot"
+# echo "✓ symlinked flameshot"
+
+# fish
+ln -sfn "$DOTFILES/fish" "$HOME/.config/fish"
+echo "✓ symlinked fish"
 
 # fonts
 # mkdir -p "$HOME/.config/fontconfig"
@@ -27,13 +31,13 @@ echo "✓ symlinked fontconfig"
 # ln -sfn "$DOTFILES/ghostty" "$HOME/.config/"
 # echo "✓ symlinked ghostty"
 
-# i3
-ln -sfn "$DOTFILES/i3" "$HOME/.config/"
-echo "✓ symlinked i3"
+# # i3
+# ln -sfn "$DOTFILES/i3" "$HOME/.config/"
+# echo "✓ symlinked i3"
 
-# kitty
-ln -sfn "$DOTFILES/kitty" "$HOME/.config/kitty"
-echo "✓ symlinked kitty"
+# # kitty
+# ln -sfn "$DOTFILES/kitty" "$HOME/.config/kitty"
+# echo "✓ symlinked kitty"
 
 # layout
 mkdir -p "$HOME/.screenlayout"
@@ -52,9 +56,9 @@ echo "✓ symlinked nvim"
 # ln -sfn "$DOTFILES/opencode" "$HOME/.config/opencode"
 # echo "✓ symlinked opencode"
 
-# rofi
-ln -sfn "$DOTFILES/rofi" "$HOME/.config/rofi"
-echo "✓ symlinked rofi"
+# # rofi
+# ln -sfn "$DOTFILES/rofi" "$HOME/.config/rofi"
+# echo "✓ symlinked rofi"
 
 # tmux
 ln -sfn "$DOTFILES/.tmux.conf" "$HOME/.tmux.conf"
