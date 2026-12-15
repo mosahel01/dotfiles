@@ -1,9 +1,9 @@
 [font]
-size = 13.5
-# offset = { x = -1, y = 1 } # x: line spacing, y: letter spacing
+size = 14.0
+offset = { x = -1, y = 1 } # x: line spacing, y: letter spacing
 
 [font.normal]
-family = "Iosevka"
+family = "JetBrainsMono Nerd Font"
 
 [window]
 padding.x = 0
