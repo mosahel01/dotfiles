@@ -1,8 +1,10 @@
 [font]
 size = 14.0
-offset = { x = -1, y = 1 } # x: line spacing, y: letter spacing
+# offset = { x = -1, y = 1 } # x: line spacing, y: letter spacing
 
 [font.normal]
+# family = "GoogleSansCode Nerd Font"
+# family = "FiraCode Nerd Font"
 family = "JetBrainsMono Nerd Font"
 
 [window]
